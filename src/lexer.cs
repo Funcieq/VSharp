@@ -63,6 +63,7 @@ namespace VSharp
         Dec,
         PlusAssign,
         MinusAssign,
+        Arrow,
     }
 
     public class Token
@@ -271,6 +272,11 @@ namespace VSharp
                     {
                         _position += 2;
                         tokens.Add(new Token(TokenType.MinusAssign, "-=", _position));
+                    }
+                    else if(LookAhead() == '>')
+                    {
+                        _position += 2;
+                        tokens.Add(new Token(TokenType.Arrow, "->", _position));
                     }
                     else
                     {

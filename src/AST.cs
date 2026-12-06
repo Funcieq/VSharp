@@ -93,11 +93,13 @@ namespace VSharp {
     {
         public string VariableName { get; }
         public Expression Expression { get; }
+        public VType? Type { get; }
 
-        public SetStatementNode(string variableName, Expression expression)
+        public SetStatementNode(string variableName, Expression expression, VType? type = null)
         {
             VariableName = variableName;
             Expression = expression;
+            Type = type;
         }
     }
 

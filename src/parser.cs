@@ -135,7 +135,7 @@ namespace VSharp
             int startPosition = _position;
             Expression leftSide = ParseExpression();
 
-            if (Peek().Type == TokenType.Assignment)
+            if (Peek().Type == TokenType.Assignment || (leftSide is IdentifierNode && Peek().Type == TokenType.Colon))
             {
 
                 _position = startPosition;
@@ -342,7 +342,7 @@ namespace VSharp
             var args = ParseArgs();
 
             VType? returnType = null;
-            if (Peek().Type == TokenType.Colon) 
+            if (Peek().Type == TokenType.Arrow) 
             {
                 NextToken();
                 returnType = ParseType();
@@ -490,7 +490,7 @@ namespace VSharp
         private VType ParseFunctionType()
         {
             VType[] types = ParseTypeFuntionArgs();
-            Consume(TokenType.Colon, "Expected return type");
+            Consume(TokenType.Arrow, "Expected return type");
             VType returnType = ParseType();
 
             return new VType.Func(types, returnType);
@@ -680,11 +680,17 @@ namespace VSharp
             }
             
             Expression assignee = ParseExpression();
+            VType? type = null;
+            if (assignee is IdentifierNode && Peek().Type == TokenType.Colon)
+            {
+                NextToken();
+                type = ParseType();
+            }
             Consume(TokenType.Assignment, "Expected '=' after variable name.");
             Expression expression = ParseExpression();
             return assignee switch
             {
-                IdentifierNode identifier => new SetStatementNode(identifier.Name, expression),
+                IdentifierNode identifier => new SetStatementNode(identifier.Name, expression, type),
                 PropertyAccess pa => new PropertyAssignment { Name = pa.Name, Parent = pa.Parent, Value = expression },
                 Indexing indexing => new IndexAssignment { Index = indexing.Index, Parent = indexing.Parent, Value = expression },
                 _ => throw new Exception("Invalid syntax cannot set expr on the left side"),
@@ -872,7 +878,7 @@ namespace VSharp
 
             var args = ParseArgs();
             VType? returnType = null;
-            if (Peek().Type == TokenType.Colon) 
+            if (Peek().Type == TokenType.Arrow) 
             {
                 NextToken();
                 returnType = ParseType();
